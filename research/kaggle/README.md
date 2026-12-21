@@ -1,0 +1,14 @@
+# Optional personal experiments on Kaggle
+
+[Telefondan içe aktarma ve kontrol](TELEFON.md)
+
+The [Kaggle terms](https://www.kaggle.com/terms) listed the [22 June 2025 version](https://www.kaggle.com/terms/en/20250622) as active at review. They restrict use to internal personal non-commercial purposes and exclude work for someone else's benefit. Recheck the active version, [notebook policies](https://www.kaggle.com/docs/notebooks), data rights and account limits before each session. If an experiment would serve a customer, company or another party, or permission is unclear, use independently authorized compute. Open source alone does not establish eligibility.
+
+No hosting, public endpoint, tunnel, commercial jobs, continuous service, remote production worker, keep-alive or limit circumvention. GPU models, session length, quota and disk space may vary. The [image repository](https://github.com/Kaggle/docker-python) documents separate CPU and GPU images. No Kaggle connection is required for the product.
+
+1. Open a private notebook with Internet disabled. Do not attach personal recordings, credentials, consent records or private project files.
+2. Import [00_environment](00_environment.ipynb). Inspect disk, Python, FFmpeg, FFprobe, Torch and CUDA information. A small addition on each visible CUDA device is the only accelerator test. Missing Torch is reported. Record the image and driver manually if available.
+3. Use [01_benchmark](01_benchmark.ipynb) separately with a vetted local stage callable and a properly licensed, non-personal fixture. The template does no inference by itself. Consume lazy iterators, time cold and warm runs separately, keep batch and segment lengths fixed and synchronize actual GPU work. Pass torch.cuda for PyTorch on the default GPU. [PyTorch peak allocation](https://docs.pytorch.org/docs/stable/notes/cuda.html#cuda-memory-management) omits other allocators, including CTranslate2. Sample total GPU and process RSS separately.
+4. Keep only anonymized metrics. Record model and code revision, license, settings, precision, dataset version, language/dialect, duration, device, repetitions, errors, wall time, real-time factor (seconds divided by input seconds), peak RSS, VRAM and disk delta. Clear all notebook output before version control. No automatic upload or publishing.
+
+For speech measure WER and CER with documented normalization, speaker DER with overlap/collar policy, and median/p95 alignment errors. Test all six translation directions with terminology review and chrF. Use listener ratings for expression, intelligibility, speaker similarity and music leakage. Measure absolute timing drift, loudness, clipping and lip quality separately. Include short, noisy, mixed-language, overlapping and long samples. Report failures and per-language results alongside any aggregates.

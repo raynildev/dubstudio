@@ -1,0 +1,41 @@
+:root { color-scheme: dark; font: 16px system-ui,sans-serif; color: #f3f6fc; background: #0e1115; --line:#292f38; --mint:#65e0bd; --soft:#a2adbb }
+body, h1, h2, h3, p { margin:0 }
+header { border-bottom:1px solid var(--line); background:#12161b }
+header div, main { max-width:1000px; width:90%; margin:auto }
+header div, .title, button, dl div, [role=status] { display:flex; align-items:center }
+header div { height:76px; gap:10px; font-weight:700; letter-spacing:-.6px; font-size:21px }
+header svg, .ok { color:var(--mint) }
+span { font:12px monospace; border:1px solid #3e4650; padding:3px 6px; border-radius:5px; color:var(--soft) }
+header small { margin-left:auto; letter-spacing:0 }
+.title, dl div { justify-content:space-between; gap:10px }
+.title { margin:clamp(36px,7vw,76px) 0 10px }
+h1 { font-size:clamp(24px,5vw,40px); letter-spacing:-.04em }
+button { background:var(--mint); border:0; border-radius:9px; padding:12px 16px; gap:8px; color:#10261f; font-weight:650; cursor:pointer }
+button:hover { background:#94f0d4 }
+button:disabled { opacity:.7; cursor:wait }
+[role=status] { font-size:14px; gap:10px }
+[role=status]::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; flex-shrink:0 }
+.warn { color:#f5c784 }
+.grid { margin:32px 0 40px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+article, dl { background:#161b21; border:1px solid var(--line); border-radius:14px }
+article { padding:24px }
+h2, p, small, footer { font-size:14px; font-weight:400; color:var(--soft) }
+h2 { margin-bottom:12px }
+strong { display:inline-block; font-size:27px; font-weight:600; letter-spacing:-.03em }
+.bar { height:5px; margin:22px 0 10px; background:#323941; border-radius:5px }
+.bar div { height:100%; background:var(--mint); border-radius:5px }
+article:last-child .bar div { background:#93b2ff }
+p { margin-top:18px; line-height:1.6 }
+h3 { font-size:19px; font-weight:600 }
+dl div { padding:18px 24px; font-size:15px }
+dl div+div { border-top:1px solid var(--line) }
+dd { color:var(--soft); margin:0; text-align:right; overflow-wrap:anywhere }
+footer { margin:32px 0; line-height:1.6 }
+@media(max-width:760px) {
+  .grid { grid-template-columns:1fr; gap:12px; margin:22px 0 }
+  article { padding:16px 20px }
+  header small { font-size:12px }
+  button { padding:11px }
+  h2, .bar { margin:0 0 6px }
+  p, .bar { margin-top:10px }
+}

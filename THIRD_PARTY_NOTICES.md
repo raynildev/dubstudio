@@ -25,5 +25,6 @@ The npm [lock file](apps/web/package-lock.json) records package versions, integr
 
 - [FFmpeg](https://ffmpeg.org/legal.html) is a separate executable. Ubuntu's build includes GPL components. Preserve the actual build's license and source obligations if packaging it. Codec patent review is separate.
 - GitHub CLI (MIT), Chromium and its bundled components, Playwright's media helper, Python and Node.js are external development tools. Their distributions include additional notices. No native tool is shipped here.
+- The optional [Kaggle CLI](https://github.com/Kaggle/kaggle-cli) and [kagglesdk](https://pypi.org/project/kagglesdk/) are separately installed Apache-2.0 research tools. Service terms apply independently. No Kaggle binaries, images or credentials are bundled.
 - The [model inventory](docs/model-licenses.md) is separate. Do not infer rights to weights from adapter source licenses. Review dataset, output, attribution and consent conditions separately.
 - Research links identify upstream projects and authors. No competitor code or AI outputs are included.

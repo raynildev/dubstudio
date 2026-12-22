@@ -49,3 +49,8 @@ credentials*.json
 .codex/
 .DS_Store
 .local/
+.kaggle/
+access_token
+access_token_cache.json
+kernel-metadata.json
+dubstudio-gpu-*.json

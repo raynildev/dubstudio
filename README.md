@@ -2,7 +2,7 @@
 
 DubStudio is an early foundation for a free, self-hosted multilingual dubbing studio. The goal is to preserve timing, background sound and speaker expression using authorized voice references. The design supports replaceable local models, a CPU path, optional GPU acceleration and editable, resumable projects. No paid API, subscription or artificial minute limit is planned.
 
-**A0.1 verifies the A0 system check and integration.** It cannot import media, translate speech, clone voices or export video. No weights or sample outputs are bundled. The web client is the first interface. Desktop and mobile support are roadmap items.
+**A0.2 adds optional private Kaggle environment checks.** GPU validation requires actual CUDA results. Local operation requires no Kaggle account. It cannot import media, translate speech, clone voices or export video. No weights or sample outputs are bundled. The web client is the first interface. Desktop and mobile support are roadmap items.
 
 ## Inspect a machine without installing dependencies
 
@@ -75,6 +75,7 @@ Open the [local dashboard](http://127.0.0.1:5173). For a different API port, cha
 - [Architecture and recovery](docs/architecture.md), [model and project research](docs/research.md), [A0–A9 roadmap](docs/roadmap.md)
 - [Voice consent, privacy and media safety](docs/safety.md), [Kaggle research](research/kaggle/README.md)
 - [A0 review](docs/a0-report.md), [GitHub checks](docs/github.md), [contributor rules](AGENTS.md)
+- [A0.2 GPU validation report](docs/a0.2-report.md), [optional isolated CLI and offline tests](research/kaggle/README.md)
 - [A0.1 integration report](docs/a0.1-report.md), [Kaggle mobile instructions in Turkish](research/kaggle/TELEFON.md)
 
 ## License

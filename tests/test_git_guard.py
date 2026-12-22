@@ -20,7 +20,7 @@ class GuardTests(unittest.TestCase):
         cli = self.root / "gh"
         cli.write_text("""#!/bin/sh
 case "$*" in
-  *repos/raynildev/dubstudio*) printf 'raynildev/dubstudio\\n%s\\nfalse\\n' "${VISIBILITY:-private}" ;;
+  *repos/raynildev/dubstudio*) printf 'raynildev/dubstudio\\n%s\\n%s\\n' "${VISIBILITY:-public}" "${FORK:-false}" ;;
   *user*) printf '%s\\t123\\n' "${LOGIN:-raynildev}" ;;
   *) exit 1 ;;
 esac
@@ -44,9 +44,12 @@ esac
         self.assertIn("AUTHOR", self.command(guard, "commit", success=False, GIT_AUTHOR_NAME="other"))
         self.assertIn("COMMITTER", self.command(guard, "commit", success=False, GIT_COMMITTER_NAME="other"))
 
-    def test_push_rejects_wrong_destination_and_public_repo(self):
+    def test_push_rejects_wrong_destination_and_unexpected_visibility(self):
         guard = "scripts/check-git.sh"
         self.command(guard, "configure")
         self.assertIn("destination", self.command(guard, "push", success=False))
         self.command("git", "remote", "add", "origin", "https://github.com/raynildev/dubstudio.git")
-        self.assertIn("visibility", self.command(guard, "push", success=False, VISIBILITY="public"))
+        for visibility in ("private", "internal", "unknown"):
+            with self.subTest(visibility=visibility):
+                self.assertIn("visibility", self.command(guard, "push", success=False, VISIBILITY=visibility))
+        self.assertIn("fork status", self.command(guard, "push", success=False, FORK="true"))

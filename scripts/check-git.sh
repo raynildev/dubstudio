@@ -31,7 +31,7 @@ if [[ $1 == push ]]; then
     [[ $(git remote get-url --push --all origin) == "https://github.com/$repo.git" ]] ||
         fail 'Unexpected push destination'
     [[ $(gh api --hostname github.com "repos/$repo" --jq '.full_name, .visibility, .fork') == \
-        "$(printf '%s\nprivate\nfalse' "$repo")" ]] || fail 'Check owner, visibility and fork status'
+        "$(printf '%s\npublic\nfalse' "$repo")" ]] || fail 'Check owner, visibility and fork status'
     git show --no-patch --format='%h %an / %cn' HEAD
 fi
 echo "Verified $login author and committer for $1"

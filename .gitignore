@@ -54,3 +54,8 @@ access_token
 access_token_cache.json
 kernel-metadata.json
 dubstudio-gpu-*.json
+*.m4v
+*.oga
+*.opus
+*.part
+*.media

@@ -1,6 +1,6 @@
 # A0–A9 uygulama yol haritası
 
-Bu belge bir öneridir. Yalnız A0 üzerinde çalışıldı. Her aşamanın sonundaki inceleme, başarısızlıkları ve ölçüm ortamını da kapsar.
+Bu belge bir öneridir. A1 yerel medya altyapısı için [kabul raporuna](a1-report.md) bakın. A2 başlatılmadı. Her aşamanın sonundaki inceleme, başarısızlıkları ve ölçüm ortamını da kapsar.
 
 | Aşama | Kapsam | Kabul kanıtı |
 |---|---|---|
@@ -15,9 +15,9 @@ Bu belge bir öneridir. Yalnız A0 üzerinde çalışıldı. Her aşamanın sonu
 | A8 | İsteğe bağlı dudak uyumu, GPU ve yerel optimizasyon | Ayrı yüz izni, orijinale dönüş, bozuk kare ve süre ölçümleri, bellek eşiği |
 | A9 | Web, Windows, Linux, macOS, Android ve iOS doğrulaması, self-hosted dağıtım | Cihaz/işletim sistemi matrisi, Docker profilleri, çevrimdışı çalışma, yetkilendirme, silme, yedekten geri yükleme ve lisans denetimi |
 
-## A1 önerisi
+## A1 için başlangıç planı
 
-1. Önce A0'ın açık doğrulamalarını kapat. Bağımlılıkları izole ortamda çöz, HTTP ve arayüzü gerçek yerel bağlantıyla test et. GitHub yetkisi, özel görünürlük ve CI sonucunu doğrula.
+1. Önce A0'ın açık doğrulamalarını kapat. Bağımlılıkları izole ortamda çöz, HTTP ve arayüzü gerçek yerel bağlantıyla test et. GitHub yetkisi, sahibin onayladığı public görünürlük ve CI sonucunu doğrula.
 2. Ayrı geliştirme ortamında sabit, yamalı FFmpeg/FFprobe ikilisi ve uygulanabilir SQLite sürümü seç. [SQLite değişiklik kaydında](https://www.sqlite.org/changes.html) WAL düzeltmelerini denetle. VDS'deki başka projelerin ikililerini ve veritabanlarını kullanma.
 3. Tek kullanıcı için özel proje alanı ve yalnız yerel girdi ekle. [Medya güvenliği](safety.md) sınırlarını uygulayıp biçim, akış, dil, süre, örnekleme ve zaman tabanını kaydet. Dosyaları yayınlama.
 4. İlk kalıcı aşamalar inceleme ve deterministik PCM üretimi olsun. SHA-256, atomik çıktı, kira ve durum kayıtlarını ekle. Yeni işçiyi başlangıçta tek eşzamanlı işle sınırla.

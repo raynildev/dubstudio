@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { check, gib, type Inventory } from './status'
 import './style.css'
+import { Shell } from './Workspace'
 
 function Meter({ title, total, free }: {
   title: string; total?: number | null; free?: number | null
@@ -40,10 +41,10 @@ function App() {
         <path d="M8 16v4m5-10v16m5-20v24m5-17v10m5-7v4"
           stroke="#101514" strokeWidth="2.6" strokeLinecap="round"/>
       </svg>
-      DubStudio <span>A0</span>
+      DubStudio <span>A1</span>
       <small>Local workspace</small>
     </div></header>
-    <main>
+    <Shell system={<main>
       <section className="title">
         <h1>System check</h1>
         <button disabled={loading} onClick={() => { setLoading(true); setAttempt(n => n + 1) }}>
@@ -76,8 +77,8 @@ function App() {
               {data ? data.tools[key] ?? 'Unavailable' : '—'}
             </dd></div>)}
       </dl>
-      <footer>Foundation preview · Media processing and voice synthesis are unavailable in A0.</footer>
-    </main>
+    </main>}/>
+    <footer>Local processing · Audio preparation only</footer>
   </>
 }
 

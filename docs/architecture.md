@@ -1,6 +1,12 @@
 # DubStudio mimarisi
 
-A0'da çalışan çekirdek bileşenler sistem sorguları ve web istemcisi kaynaklarıdır. FastAPI yolları ve adaptör sözleşmeleri tanımlıdır. Aşağıdaki işçi, kuyruk, depolama ve kurtarma tasarımı sonraki aşamalar içindir.
+A0'da çalışan çekirdek bileşenler sistem sorguları ve web istemcisi kaynaklarıdır. FastAPI yolları ve adaptör sözleşmeleri tanımlıdır. A1 yerel dosya, kuyruk, worker ve adım düzeyinde kurtarmayı uygular. Aşağıdaki çok dilli işlem grafiği uzun vadeli tasarımdır.
+
+## A1 uygulama sınırı
+
+FastAPI akışı depolamaya yazar ve FFprobe ile yüklemeyi doğrular. Yalnız yerel CPU sağlayıcısı iş kabul eder. Ayrı Python süreci her seferinde bir işi alır. SQLite erişimi [Repository](../packages/engine/repository.py) içinde kalır. Her kısa işlem için yerel dizin kilidi, BEGIN IMMEDIATE, WAL, synchronous=FULL, foreign_keys ve 5 saniye busy timeout kullanılır. Kilit bağlantının kapanışını da kapsar. Bu, [SQLite WAL sıfırlama hatası](https://www.sqlite.org/wal.html#walreset) nedeniyle eski SQLite paketlerinde ayrı bağlantıların yazma ve checkpoint işlemlerinin çakışmasını önlemeye yönelik ek bir tedbirdir. Başka araçlarla aynı veritabanına yazmayın. Ağ diskleri desteklenmez.
+
+[İşçi](../packages/engine/worker.py) adım girdilerini ve çıktıları SHA-256 ile denetler. Eksik veya bozuk çıktı ilk geçersiz adımdan itibaren yeniden üretilir. Bir adımın yarısında kesilen FFmpeg işlemi baştan başlar. A1 tek kaynak ve ilk ses akışıyla sınırlıdır. Daha sonraki model adaptörleri, çoklu dil bağımlılıkları ve PostgreSQL burada uygulanmadı. [A1 raporu](a1-report.md) gerçek şema ve ölçümleri içerir.
 
 ## Kararlar
 

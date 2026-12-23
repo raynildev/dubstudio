@@ -20,15 +20,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Check local processing prerequisites
+        run: |
+          ffprobe -version
+          ffmpeg -hide_banner -protocols | grep -x '  fd'
+          bash -n scripts/check-git.sh
+          python -m compileall -q apps/api packages/engine tests
       - run: python -m venv .venv
       - run: .venv/bin/python -m pip install -r tests/requirements.txt -c tests/constraints.txt
       - run: .venv/bin/python -m pip check
       - run: .venv/bin/python -m playwright install --with-deps --only-shell chromium
-      - run: .venv/bin/python -m unittest discover -s tests -v
+      - name: Run unit tests, real media, interruption and recovery checks
+        run: .venv/bin/python -m unittest discover -s tests -v
       - run: npm ci --ignore-scripts
         working-directory: apps/web
       - run: npm test
         working-directory: apps/web
       - run: npm run build
         working-directory: apps/web
-      - run: .venv/bin/python tests/integration.py
+      - name: Exercise HTTP and Chromium against a temporary studio
+        run: .venv/bin/python tests/integration.py

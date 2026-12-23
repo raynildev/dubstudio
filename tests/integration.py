@@ -14,6 +14,8 @@ import unittest
 import httpx
 from playwright.sync_api import expect, sync_playwright
 
+from a1_support import synthetic, workspace
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,12 +42,14 @@ class LiveTests(unittest.TestCase):
     def setUpClass(cls):
         stack = contextlib.ExitStack()
         cls.addClassCleanup(stack.close)
+        cls.temp = Path(stack.enter_context(workspace()))
+        cls.env = dict(os.environ, DUBSTUDIO_ROOT=str(cls.temp / "studio"), DUBSTUDIO_RESERVE_BYTES="1024")
         listener = stack.enter_context(socket.socket())
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
         api = launch(stack, sys.executable, "-m", "uvicorn", "apps.api.main:app",
                      "--fd", str(listener.fileno()), "--log-level", "warning",
-                     cwd=ROOT, pass_fds=(listener.fileno(),))
+                     cwd=ROOT, env=cls.env, pass_fds=(listener.fileno(),))
         cls.client = stack.enter_context(httpx.Client(
             base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=10))
         for _ in range(100):
@@ -129,6 +133,72 @@ class LiveTests(unittest.TestCase):
             page.screenshot(path=out / f"dashboard-{width}.png", full_page=True)
         self.assertEqual(errors, [])
         print(f"{width}x{height} load and refresh, 0 errors", flush=True)
+
+    def studio_page(self, width):
+        context = self.browser.new_context(viewport={"width": width, "height": 860}, is_mobile=width < 600)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.set_default_timeout(15000)
+        failures = []
+        page.on("pageerror", lambda error: failures.append(str(error)))
+        page.on("requestfailed", lambda req: failures.append(req.method) if "ABORTED" not in (req.failure or "") else None)
+        self.addCleanup(self.assertEqual, failures, [])
+        page.goto(self.urls["preview"])
+        page.get_by_role("link", name="Projects").click()
+        expect(page.get_by_text("Worker offline", exact=True)).to_be_visible()
+        page.get_by_label("Project name").fill("Studio " + str(width))
+        page.get_by_role("button", name="Create project").click()
+        expect(page.get_by_role("heading", name="Studio " + str(width))).to_be_visible()
+        return page
+
+    def run_worker(self):
+        subprocess.run([sys.executable, "-m", "packages.engine.worker", "--once"],
+                       env=self.env, cwd=ROOT, check=True, timeout=40)
+
+    def test_workspace_desktop(self):
+        page = self.studio_page(1440)
+        file = synthetic(self.temp / "demo.mp4", video=True)
+        page.get_by_label("Choose video or audio").set_input_files(str(file))
+        expect(page.get_by_text("Original SHA-256")).to_be_visible()
+        expect(page.get_by_text("160 × 90", exact=False)).to_be_visible()
+        page.get_by_role("button", name="Prepare audio").click()
+        expect(page.get_by_text("Queued", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Cancel job").click()
+        expect(page.get_by_text("Cancelled", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Prepare audio").click()
+        expect(page.get_by_text("Queued", exact=True)).to_be_visible()
+        self.run_worker()
+        expect(page.get_by_text("Completed", exact=True)).to_be_visible()
+        expect(page.get_by_text("Analysis WAV", exact=False)).to_be_visible()
+        expect(page.get_by_label("Job progress")).to_have_attribute("value", "100")
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 1440)
+        if os.environ.get("DUBSTUDIO_SCREENSHOTS"):
+            page.screenshot(path=ROOT / ".local/a1/workspace.png", full_page=True)
+        page.get_by_role("link", name="Jobs").click()
+        page.get_by_label("Filter jobs").select_option("Completed")
+        expect(page.get_by_role("link", name="Studio 1440", exact=False)).to_be_visible()
+        page.get_by_role("link", name="Studio 1440", exact=False).click()
+        expect(page.get_by_text("Analysis WAV", exact=False)).to_be_visible()
+
+    def test_workspace_mobile(self):
+        page = self.studio_page(390)
+        upload = page.get_by_label("Choose video or audio")
+        upload.set_input_files({"name": "broken.mp4", "mimeType": "video/mp4", "buffer": b"invalid"})
+        expect(page.get_by_role("alert")).to_contain_text("Unreadable")
+        file = synthetic(self.temp / "noaudio.mp4", video=True, audio=False)
+        upload.set_input_files(str(file))
+        expect(page.get_by_text("No audio track.", exact=False)).to_be_visible()
+        page.get_by_role("button", name="Prepare audio").click()
+        expect(page.get_by_text("Queued", exact=True)).to_be_visible()
+        self.run_worker()
+        expect(page.get_by_role("alert")).to_contain_text("no audio track")
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 390)
+        if os.environ.get("DUBSTUDIO_SCREENSHOTS"):
+            page.screenshot(path=ROOT / ".local/a1/mobile.png", full_page=True)
+        page.get_by_role("button", name="Retry job").click()
+        expect(page.get_by_text("Queued", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Cancel job").click()
+        expect(page.get_by_text("Cancelled", exact=True)).to_be_visible()
 
     def test_dev_proxy(self):
         self.check_viewport(1280, 800, False, mode="dev")

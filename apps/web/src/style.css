@@ -39,3 +39,67 @@ footer { margin:32px 0; line-height:1.6 }
   h2, .bar { margin:0 0 6px }
   p, .bar { margin-top:10px }
 }
+
+/* Local studio */
+* { box-sizing:border-box }
+a { color:inherit; text-decoration:none }
+a:hover, summary:hover { color:var(--mint) }
+main, .panel, .row > div { min-width:0; overflow-wrap:anywhere }
+nav { border-bottom:1px solid var(--line) }
+nav div, footer, .queue { max-width:1000px; width:90%; margin:0 auto }
+nav div, .between, .row, .create { display:flex; align-items:center; gap:20px }
+nav a { padding:16px 0; border-bottom:2px solid transparent; font-size:14px; color:var(--soft); font-weight:600 }
+nav a[aria-current] { border-color:var(--mint); color:var(--mint) }
+nav small { margin-left:auto; font-size:13px }
+nav small::before { content:""; display:inline-block; height:7px; width:7px; margin-right:7px; border-radius:50%; background:currentColor }
+.panel, .list { padding:24px; background:#151a20; border:1px solid var(--line); border-radius:14px }
+.panel { margin-top:26px }
+.panel p { margin-top:10px }
+.panel small { display:block; line-height:1.5 }
+.between, .row { justify-content:space-between }
+.create { align-items:end; margin-bottom:40px }
+.create label { flex:1; min-width:0; font-size:14px; color:var(--soft) }
+input, select { padding:12px; background:#0e1115; color:inherit; font-size:15px; border:1px solid #3b4452; border-radius:9px }
+.create input { display:block; width:100%; margin-top:8px; color:white }
+.create button { height:44px }
+button:disabled { cursor:default; opacity:.6 }
+button.secondary { background:#292f38; color:white }
+.list { margin-top:18px; padding:0; overflow:hidden }
+.list p { margin:0; padding:30px }
+.row { padding:21px 24px }
+.row:hover { background:#1b222a }
+.row + .row { border-top:1px solid var(--line) }
+.row small { display:block; margin-top:6px; font-size:13px }
+.badge { font:600 12px system-ui; border-radius:20px; padding:5px 10px; white-space:nowrap }
+.SUCCEEDED, .READY { color:var(--mint); border-color:#29665b; background:#12312c }
+.RUNNING, .QUEUED { color:#abbeff; background:#202b45; border-color:#384b70 }
+.FAILED { color:#ffbdab; background:#452828; border-color:#794844 }
+.workspace { display:grid; grid-template-columns:1.1fr 1fr; gap:22px; align-items:start }
+.workspace dl div { padding:16px; gap:12px }
+.back { display:inline-block; font-size:14px; margin:38px 0 18px; color:var(--mint) }
+.picker { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; padding:42px 10px;
+  border:1px dashed #487970; border-radius:12px; color:var(--mint); background:#102421; margin:22px 0 16px; gap:12px }
+.picker input { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+.picker:focus-within, :focus-visible { outline:2px solid var(--mint); outline-offset:3px }
+progress { width:100%; height:8px; accent-color:var(--mint); display:block; margin:22px 0 10px }
+ol { list-style:none; margin:20px 0; padding:0 }
+li { margin:14px 0; color:var(--soft); font-size:14px; display:flex; align-items:center; gap:12px }
+li span { border-radius:50%; text-align:center; width:25px; height:25px; line-height:17px }
+li.done, li.done span { color:var(--mint) }
+li.current { color:#fff; font-weight:600 }
+details { border-top:1px solid var(--line); padding-top:15px; margin-top:18px; font-size:14px }
+summary { cursor:pointer }
+details small, code { display:block; margin-top:10px; color:var(--soft) }
+[role=alert] { margin-bottom:18px }
+footer { padding:26px 0 45px; font-size:13px }
+@media(max-width:760px) {
+  nav div { gap:15px; flex-wrap:wrap }
+  nav small { font-size:11px }
+  .workspace { grid-template-columns:1fr; gap:0 }
+  .panel { margin-top:16px; padding:18px }
+  .row { padding:17px; gap:8px }
+  .create { display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:28px }
+  .create button { justify-content:center }
+  .back { margin-top:26px }
+  .workspace dl div { font-size:14px; flex-wrap:wrap }
+}

@@ -2,7 +2,7 @@
 
 DubStudio is an early foundation for a free, self-hosted multilingual dubbing studio. The goal is to preserve timing, background sound and speaker expression using authorized voice references. The design supports replaceable local models, a CPU path, optional GPU acceleration and editable, resumable projects. No paid API, subscription or artificial minute limit is planned.
 
-**A0.2 adds optional private Kaggle environment checks.** GPU validation requires actual CUDA results. Local operation requires no Kaggle account. It cannot import media, translate speech, clone voices or export video. No weights or sample outputs are bundled. The web client is the first interface. Desktop and mobile support are roadmap items.
+**A1 prepares audio locally.** Import one recording per project, inspect its tracks and run a durable CPU job to extract audio and create a 16 kHz mono analysis WAV. Speech recognition, translation, synthesis and video export remain future stages. No weights or sample outputs are bundled. Kaggle is optional research only. The web client is the first interface. Desktop and mobile support are roadmap items.
 
 ## Inspect a machine without installing dependencies
 
@@ -17,7 +17,7 @@ The report checks CPU affinity, host memory on Linux, the current filesystem, FF
 
 ## Verified Linux setup
 
-Use Bash at the repository root, Python 3.12, Node 24 with npm, and a local FFmpeg installation containing ffprobe. See [environment and tool versions](docs/dependencies.md) for the Ubuntu setup without system-wide changes. Docker is optional. The system check also runs without media tools, but integration tests require both executables.
+Use Bash at the repository root, Python 3.12, Node 24 with npm, and local FFmpeg/FFprobe with the seekable fd protocol (tested on Ubuntu 24.04 with FFmpeg 6.1.1). The A1 worker targets Linux. See [environment and tool versions](docs/dependencies.md) for the Ubuntu setup without system-wide changes. Docker is optional. The system check also runs without media tools, but integration tests require both executables.
 
 Create a clean virtual environment. On Ubuntu without ensurepip, use the fallback below instead of the first line.
 
@@ -52,7 +52,7 @@ On a development machine with free loopback ports run the API and web server in 
 
 ```sh
 source scripts/local-env.sh
-python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
 ```
 
 ```sh
@@ -61,14 +61,36 @@ cd apps/web
 npm run dev -- --port 5173
 ```
 
-Open the [local dashboard](http://127.0.0.1:5173). For a different API port, change the Uvicorn port and set DUBSTUDIO_API_PORT in the web terminal to match. The unauthenticated diagnostics expose host details. Keep them on loopback. No database, background worker or GPU is required.
+For processing, start a separate worker from the repository root. It takes one job at a time. Use the same configuration in both terminals. Ctrl+C requests shutdown. Append --once to claim at most one available job.
+
+~~~sh
+source scripts/local-env.sh
+python -m packages.engine.worker
+~~~
+
+Open **Projects → Create project**, choose a recording that you have permission to process and select **Prepare audio**. Check Jobs for status and System for worker availability. The original is read-only. The extracted PCM24 WAV and the analysis PCM16 WAV are stored privately under `storage/projects/<project-id>/artifacts` using the artifact IDs returned by the API. No file download route is exposed. Keep the storage directory on a local filesystem and outside the web root. See [A1 limits and recovery](docs/a1-report.md).
+
+Open the [local dashboard](http://127.0.0.1:5173). For a different API port, change the Uvicorn port and set DUBSTUDIO_API_PORT in the web terminal to match. Keep both servers on loopback on a trusted single-user machine. Do not proxy them to the Internet. There is no authentication. Use a dedicated unprivileged account. Diagnostics work independently of the worker and GPU. The health stage stays at A0 for compatibility.
 
 | Route | Purpose |
 | --- | --- |
 | GET /health | Liveness only. Returns `{"service":"dubstudio","stage":"A0","status":"ok"}` |
 | GET /api/system | Read-only inventory for the dashboard. Missing tools do not break liveness |
+| GET /api/queue | Fresh worker count, concurrent slots, job counts and upload limit |
+| GET, POST /api/projects | List projects or create one with a JSON name |
+| GET /api/projects/{id} | Project summary |
+| GET, POST /api/projects/{id}/media | Read metadata or stream a binary source |
+| POST /api/projects/{id}/jobs | Enqueue audio preparation |
+| GET /api/jobs | Optional project_id filter |
+| GET /api/jobs/{id} | Steps, progress, attempts, errors and artifact metadata |
+| POST /api/jobs/{id}/cancel or /retry | Cancel an active job or retry a failure |
+| GET /api/projects/{id}/artifacts/{key} | Project-scoped metadata for a completed artifact |
+
+Send X-DubStudio with value 1 for POST requests. Upload raw application/octet-stream with a URL-encoded basename in X-Filename. Use an empty JSON object for job commands. Timestamps are Unix seconds. The header guards browser requests and supplies no authentication.
 
 ## Repository guide
+
+- [A1 acceptance report](docs/a1-report.md)
 
 - [API](apps/api) and [web app](apps/web)
 - [Engine contracts](packages/engine/contracts.py) and [capability probes](packages/engine/system.py)

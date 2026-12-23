@@ -1,6 +1,10 @@
 # İzin, mahremiyet ve güvenli işleme
 
-Bunlar uygulanacak tasarım kurallarıdır. A0 görev sözleşmesi ses referansı ve dudak uyumu için boş izin kimliğini reddeder. Kullanıcı doğrulama, izin deposu, silme ve medya izolasyonu henüz uygulanmadı. Tanılama yollarını internete açmayın.
+A1 yalnız güvenilen tek kullanıcılı Linux ortamı içindir. API ve Vite loopback üzerinde çalıştırılır. İnternete açılmamalıdır. Özel istek başlığı, Host ve Origin kontrolleri kimlik doğrulama sağlamaz. API dışından aynı kullanıcı yetkileriyle dizinleri değiştirebilen saldırgana karşı tam yalıtım yoktur.
+
+A1 akış, boyut, disk, dizin, format, süre, örnekleme ve çıktı denetimlerini uygular. FFmpeg/FFprobe yalnız [fd protokolünü](https://ffmpeg.org/ffmpeg-protocols.html#fd) ve izinli demuxer listesini kullanır. Alt süreç için ayrı süreç grubu, ebeveyn ölünce sonlandırma, CPU süresi, adres alanı ve çıktı sınırı vardır. Bunlar işletim sistemi düzeyinde tam sandbox sağlamaz. Dosya ayrıştırıcı güvenlik yamalarını kurulumda denetleyin, yetkisiz bir sistem hesabı kullanın ve güvenilmeyen içeriği ayrı bir ortamda değerlendirin.
+
+Aşağıdaki izin ve dağıtım kuralları uzun vadeli tasarımdır. A0 görev sözleşmesi ses referansı ve dudak uyumu için boş izin kimliğini reddeder. Kullanıcı doğrulama, izin deposu, silme ve medya izolasyonu henüz uygulanmadı. Tanılama yollarını internete açmayın.
 
 ## Ses ve yüz
 

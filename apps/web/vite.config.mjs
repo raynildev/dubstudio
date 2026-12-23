@@ -6,6 +6,6 @@ const target = 'http://127.0.0.1:' + port
 const local = {
   host: '127.0.0.1',
   strictPort: true,
-  proxy: { '/health': target, '/api': target },
+  proxy: { '/health': target, '/api': { target, changeOrigin: false } },
 }
 export default defineConfig({ server: local, preview: local })
